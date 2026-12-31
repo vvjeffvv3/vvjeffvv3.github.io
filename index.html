@@ -111,13 +111,13 @@
             <li class="principle-item">
               <div class="principle-num mono">02</div>
               <div class="principle-body">
-                <h3>실시간·배치 병목은 추측하지 않고 계측과 스택 분석으로 풉니다</h3>
+                <h3>실시간·배치 병목은 계측으로 추적하고, 아키텍처 트레이드오프로 풉니다</h3>
                 <p>
-                  Spark 교차 키 불필요 상태 조회 제거로 Kafka→Redis p95를 <code>3.10s→2.09s</code>(2.5초 내 98.7%)로 줄였고, 480만 행 Delta MERGE 범위 축소(74.5%↓), RustFS 340초 지연 <code>BoundedCheckpoint</code>, 상세 추천 p95 <code>51.7ms→25.3ms</code>까지 전 구간을 수치로 개선했습니다.
+                  Spark 내부 최적화(교차 키 조회 제거 <code>p95 3.10s→2.09s</code>, 480만 행 Delta MERGE 74.5%↓, RustFS 340초 지연 <code>BoundedCheckpoint</code>)로 한계를 확인한 뒤, Flink 등 신규 엔진 도입 대비 운영 비용을 비교해 실시간 경로만 Kafka 트랜잭션 직접 판정으로 분리했습니다.
                 </p>
                 <div class="evidence-row">
+                  <a class="evidence-link" href="#ts-kafka-live" data-open-target="ts-kafka-live">Spark 한계→Flink 검토→Kafka 직접 판정 →</a>
                   <a class="evidence-link" href="#ts-pipeline-perf" data-open-target="ts-pipeline-perf">파이프라인 성능 최적화 →</a>
-                  <a class="evidence-link" href="#ts-kafka-live" data-open-target="ts-kafka-live">Kafka 직접 판정·장애 전환 →</a>
                   <a class="evidence-link" href="#ts-backend-perf" data-open-target="ts-backend-perf">서빙 p95 51.7→25.3ms →</a>
                 </div>
               </div>
@@ -141,14 +141,14 @@
             <li class="principle-item">
               <div class="principle-num mono">04</div>
               <div class="principle-body">
-                <h3>파이프라인에 머물지 않고 실제 사용자의 화면까지 완성합니다</h3>
+                <h3>데이터 파이프라인을 중심으로, 운영 병목과 서비스 완결성까지 책임집니다</h3>
                 <p>
-                  메타버스 3개 시즌의 전체 맵과 UI를 100% 전담하면서 Outbox CDC 파이프라인과 운영 대시보드까지 직접 연결했고, 이커머스 프로젝트에서도 파이프라인 전담 이후 중반부터 백엔드·서빙 최적화·결제·쇼핑몰 리뉴얼까지 맡아 완주했습니다.
+                  이커머스 프로젝트에서 파이프라인을 전담하다 중반 인원 변동 시 백엔드·AI 서빙까지 승계해 완주했고, 메타버스에서도 Outbox CDC·CQRS 조회 분리·서버 권위 검증을 구축하며 필요에 따라 운영 대시보드와 화면 구현까지 끝까지 마무리했습니다.
                 </p>
                 <div class="evidence-row">
                   <a class="evidence-link" href="#ts-metaverse-cqrs" data-open-target="ts-metaverse-cqrs">CQRS·다층 성능 최적화 →</a>
                   <a class="evidence-link" href="#ts-metaverse-anticheat" data-open-target="ts-metaverse-anticheat">기록 조작 대응·서버 검증 →</a>
-                  <a class="evidence-link" href="#ts-backend-perf" data-open-target="ts-backend-perf">이커머스 백엔드·결제·리뉴얼 →</a>
+                  <a class="evidence-link" href="#ts-backend-perf" data-open-target="ts-backend-perf">이커머스 백엔드·서빙 최적화 →</a>
                 </div>
               </div>
             </li>
@@ -181,9 +181,9 @@
             </p>
             <dl class="meta-table">
               <div><dt>기간</dt><dd>2026.11 – 2027.01</dd></div>
-              <div><dt>규모</dt><dd>5인 팀 (Encore AI Campus Final)</dd></div>
-              <div><dt>역할</dt><dd><strong>Data Pipeline 전담</strong> · 중반 이후 <strong>Backend/AI 서빙 개발 병행 &amp; Backend CODEOWNER</strong></dd></div>
-              <div><dt>기여</dt><dd>PR <strong>75건 병합</strong> + 기능 PR 2건 오픈 (<code>dev</code> 기준)</dd></div>
+              <div><dt>규모</dt><dd>5인 팀 (중반 이후 4인 전환 · 백엔드/AI 서빙 승계)</dd></div>
+              <div><dt>역할</dt><dd><strong>Data Pipeline 전담</strong> → 중반 이후 <strong>Backend/AI 서빙 승계 &amp; Backend CODEOWNER</strong></dd></div>
+              <div><dt>기여</dt><dd>완료 태스크(이슈) <strong>58/198건 (29.3%)</strong> · 병합 PR <strong>77/333건 (23.1%)</strong></dd></div>
             </dl>
             <div class="repo-links">
               <a href="https://github.com/encore-ai-campus/MLO01-FINAL-5TEAM" target="_blank" rel="noreferrer">Repository ↗</a>
@@ -351,17 +351,17 @@
               <div class="acc-item" id="ts-kafka-live">
                 <button type="button" class="acc-trigger" aria-expanded="false">
                   <span class="acc-title">
-                    <span class="acc-tag mono">STREAMING FAILOVER · PR #518, #537, #539, #540</span>
-                    실시간 행동 Kafka 직접 판정 경로 분리 및 트랜잭션 기반 장애 전환
+                    <span class="acc-tag mono">ARCHITECTURE TRADEOFF · PR #518, #537, #539, #540</span>
+                    Spark 실시간 지연 한계 → Flink 등 대안 검토 → Kafka 직접 판정(트랜잭션) 전환
                   </span>
                   <span class="acc-icon mono">+</span>
                 </button>
                 <div class="acc-panel" hidden>
-                  <p><strong>문제:</strong> 실시간 화면 행동이 Spark 마이크로배치와 원격 상태 저장을 기다리며 응답이 지연됐고, 상품 조회 재시도 과정에서 중복 발행 및 늦은 도착(late) 오판이 발생했습니다.</p>
+                  <p><strong>문제:</strong> Spark Structured Streaming 내부 최적화(PR #382 교차 키 조회 생략, PR #472 <code>BoundedCheckpoint</code>)를 적용했음에도, 실시간 사용자 화면 행동이 마이크로배치와 원격 상태 저장을 거치며 응답 지연 한계에 부딪혔습니다. 상품 조회 재시도 시 중복 발행과 늦은 도착(late) 오판도 발생했습니다.</p>
                   <ul>
-                    <li><strong>경로 분리:</strong> 재생·이력 적재용 Spark/Delta는 유지하되, 실시간 경로는 <code>live_decision.py</code> 진입점으로 분리해 SparkSession 없이 기존 Python 판정 규칙을 직접 실행하도록 전환했습니다.</li>
-                    <li><strong>정합성·장애 전환:</strong> 상태 토픽 1파티션 소유자 선출과 <strong>Kafka Transaction(<code>read_committed</code>)</strong>으로 판정·상태·원본 오프셋을 원자적으로 커밋하고, 장애 시 이전 프로듀서 차단 및 Spark 이력 경계 불일치 시 안전 인계 거부를 구현했습니다.</li>
-                    <li><strong>지연 단축:</strong> 상품 조회 DB 연결 제한·Kafka 발행 확인 지연 대응 및 Redis 소비자 대기 시간 단축으로 실시간 반영 체감을 개선했습니다.</li>
+                    <li><strong>대안 검토 (Tradeoff):</strong> 순수 이벤트 단위 저지연 처리를 위해 <strong>Apache Flink 등 별도 스트리밍 엔진 도입</strong>도 검토했으나, 남은 프로젝트 일정, 신규 클러스터 운영·장애 대응 복잡도, 기존 Python 판정 규칙의 재사용성을 비교한 결과 과도한 인프라 부담으로 판단했습니다.</li>
+                    <li><strong>Dual-Path 아키텍처 선택:</strong> 대용량 재생·이력 적재용 Spark/Delta는 그대로 유지하되, 실시간 경로만 <code>SparkSession</code> 없는 경량 Python 컨슈머(<code>live_decision.py</code>)로 분리해 기존 판정 규칙을 100% 재사용하면서 배치 대기를 제거했습니다.</li>
+                    <li><strong>트랜잭션 정합성 &amp; 장애 전환:</strong> 상태 토픽 1파티션 소유자 선출과 <strong>Kafka Transaction(<code>read_committed</code>)</strong>으로 판정·상태·원본 오프셋을 원자적으로 커밋하고, 장애 시 이전 프로듀서 차단·Spark 이력 경계 불일치 시 안전 인계 거부·Redis 소비자 대기 단축으로 실시간 안정성을 확보했습니다.</li>
                   </ul>
                 </div>
               </div>
@@ -407,14 +407,14 @@
         <article class="project-block" id="proj-metaverse">
           <div class="project-meta-col">
             <span class="project-index mono">PROJECT 02</span>
-            <h3>Playdata 메타버스 3시즌 시리즈 &amp; Outbox CDC 파이프라인</h3>
+            <h3>Playdata 메타버스 Outbox CDC 파이프라인 · CQRS 최적화 &amp; 3시즌 라이브 운영</h3>
             <p class="project-summary">
-              캠퍼스 메타버스 <strong>바닐라(P3) → 빼빼로데이(P4) + 운영 대시보드 → 크리스마스</strong>까지 3차례 시즌을 거치며 <strong>전체 맵과 UI를 100% 전담</strong>하고, Transactional Outbox 기반 CDC 데이터 파이프라인과 실제 라이브 이벤트를 운영했습니다.
+              캠퍼스 메타버스 3개 시즌(바닐라 P3 → 빼빼로데이 P4 + 운영 대시보드 → 크리스마스)에 걸쳐 <strong>Transactional Outbox 기반 Debezium CDC 파이프라인, CQRS·Redis 분리 성능 최적화, 서버 권위 부정행위 검증</strong>을 구축하고, 3개 시즌의 맵·UI와 70~120명 규모 라이브 이벤트를 운영했습니다.
             </p>
             <dl class="meta-table">
               <div><dt>기간</dt><dd>2026.10 – 2026.12 (3개 시즌 연속)</dd></div>
-              <div><dt>역할</dt><dd><strong>3시즌 맵·UI 100% 전담</strong> · Outbox/CDC 파이프라인 · 이벤트 백엔드/운영 대시보드</dd></div>
-              <div><dt>라이브</dt><dd>70~120명 동시 접속 실제 이벤트 운영</dd></div>
+              <div><dt>역할</dt><dd><strong>Outbox/CDC 데이터 파이프라인 · CQRS/성능 최적화 · 서버 검증/백엔드</strong> · 운영 대시보드 및 3시즌 맵/UI</dd></div>
+              <div><dt>라이브</dt><dd>70~120명 동시 접속 실제 이벤트 운영 (엔코아 공식 블로그 소개)</dd></div>
             </dl>
             <div class="repo-links">
               <a href="https://blog.naver.com/encore_playdata/224507002013" target="_blank" rel="noreferrer">엔코아 공식 블로그 ↗</a>
@@ -463,7 +463,7 @@
             <!-- Real Screenshot Carousel -->
             <div class="carousel-card" data-carousel>
               <div class="carousel-top">
-                <span class="mono">LIVE SCREENSHOTS — 3 SEASONS MAPS &amp; UI (100% OWNED)</span>
+                <span class="mono">LIVE SCREENSHOTS — CAMPUS &amp; EVENT RUNTIME</span>
                 <div class="carousel-controls">
                   <span class="carousel-counter mono" data-counter>01 / 06</span>
                   <button type="button" class="btn-ghost btn-xs" data-prev aria-label="이전 이미지">←</button>
@@ -624,16 +624,16 @@
               <div class="acc-item" id="ts-metaverse-series">
                 <button type="button" class="acc-trigger" aria-expanded="false">
                   <span class="acc-title">
-                    <span class="acc-tag mono">PRODUCT EVOLUTION · 3 SEASONS + OPS DASHBOARD</span>
-                    3개 시즌 전체 맵·UI 100% 전담, 운영 대시보드 및 70~120명 라이브 운영
+                    <span class="acc-tag mono">LIVE OPERATIONS &amp; PRODUCT · 3 SEASONS + OPS DASHBOARD</span>
+                    70~120명 라이브 이벤트 운영, 매니저 운영 대시보드 및 3개 시즌 맵·UI 구현
                   </span>
                   <span class="acc-icon mono">+</span>
                 </button>
                 <div class="acc-panel" hidden>
                   <ul>
-                    <li><strong>바닐라(P3) → 빼빼로데이(P4) → 크리스마스:</strong> 3차례 시즌 전체의 맵(18층·옥상·이벤트 공간)과 UI를 100% 전담하며 1,200문항 CS 학습교실, 강의 시간 자동 운영 모드, 크리스마스 18층 단일 맵·포토존·운영진 UI까지 확장했습니다.</li>
                     <li><strong>빼빼로데이 운영 대시보드(<code>playdatametaverse-dashboard</code>):</strong> 매니저가 코호트별 UUID 계정을 발급하고 이벤트 보상을 관리하는 전용 Django 포털(<code>request_id</code> 멱등성 재시도·로컬 자격증명 암호화)을 단독 구축했습니다.</li>
-                    <li><strong>라이브 운영 결과:</strong> 온프레미스 120명 동접 테스트 통과, 실제 행사에서 고유 계정 70명 접속·66명 활성·게임 시작 1,463회·공개 채팅 883건·메인 미션 77.8%(49/63) 완료를 기록했습니다.</li>
+                    <li><strong>라이브 운영 결과:</strong> 온프레미스 120명 동접 테스트 통과, 실제 행사에서 고유 계정 70명 접속·66명 활성·게임 시작 1,463회·공개 채팅 883건·메인 미션 77.8%(49/63) 완료를 기록하고 엔코아 본사 공식 블로그에 소개되었습니다.</li>
+                    <li><strong>3개 시즌 화면·콘텐츠 구현:</strong> 바닐라(P3) → 빼빼로데이(P4) → 크리스마스까지 3차례 시즌의 전체 맵(18층·옥상·이벤트 공간)과 UI, 1,200문항 CS 학습교실 및 강의 시간 자동 운영 모드를 직접 구현했습니다.</li>
                   </ul>
                 </div>
               </div>
@@ -667,9 +667,9 @@
             <p class="impact-desc">Debezium CDC 정합성 검증 · 715,498건 16초 복구 · 로딩 23.4s→6.6s</p>
           </div>
           <div class="impact-card">
-            <span class="impact-num mono">100%</span>
-            <p class="impact-title">End-to-End 도메인 오너십</p>
-            <p class="impact-desc">이커머스 <code>data-pipeline/</code> 전담(PR 75건) · 메타버스 3시즌 맵/UI 전담</p>
+            <span class="impact-num mono">29.3%</span>
+            <p class="impact-title">파이널 완료 태스크 기여 (58/198건)</p>
+            <p class="impact-desc">병합 PR 77/333건(23.1%) · <code>data-pipeline/</code> 전담 및 중반 Backend/AI 서빙 승계</p>
           </div>
         </div>
       </div>
@@ -687,12 +687,12 @@
           <!-- Kakao AI TOP 100 -->
           <article class="solo-card">
             <div class="solo-top">
-              <span class="mono">2026.10 · SOLO · AI AGENT</span>
+              <span class="mono">2026.10 · 경진대회 출품 · SOLO · AI AGENT</span>
               <a href="https://github.com/vvjeffvv3/kakao-ai-top100" target="_blank" rel="noreferrer">GitHub ↗</a>
             </div>
-            <h3>Kakao AI TOP 100 — Function Calling AI Agent</h3>
+            <h3>Kakao AI TOP 100 경진대회 — Function Calling AI Agent</h3>
             <p>
-              Gemini Function Calling과 OpenAPI 스키마 동적 툴 생성을 결합해 고객 상담·접수 자동화 에이전트를 구현했습니다. LLM의 비결정적 오류를 줄이기 위한 가드레일과 검증 하네스에 집중했습니다.
+              <strong>카카오 AI TOP 100 경진대회</strong>에 개인 출품한 고객 상담·접수 자동화 에이전트입니다. Gemini Function Calling과 OpenAPI 스키마 동적 툴 생성을 결합하고, LLM의 비결정적 오류를 줄이기 위한 가드레일과 검증 하네스에 집중했습니다.
             </p>
             <div class="pill-row static-pills">
               <span class="static-pill">Node.js 22</span>
@@ -830,32 +830,32 @@
             <span class="tl-date mono">2026.11 – 2027.01</span>
             <div class="tl-content">
               <strong>실시간 이커머스 추천 · 멀티모달 AI 챗봇/이미지 검색 · MLOps 플랫폼</strong>
-              <span class="tl-tag">MLO01-FINAL-5TEAM (PR 75건 병합)</span>
-              <p>Data Pipeline 전담(Spark p95 3.10→2.09s · Delta MERGE 74.5%↓ · Kafka 직접 판정) · 중반 이후 Backend/AI 서빙 병행(상세 추천 p95 51%↓ · BGE-M3 챗봇 · SigLIP 768d 사진 검색 · 토스 결제/리뉴얼)</p>
+              <span class="tl-tag">MLO01-FINAL-5TEAM (완료 태스크 29.3% · PR 77건)</span>
+              <p>Data Pipeline 전담(Spark p95 3.10→2.09s · Delta MERGE 74.5%↓ · Flink 검토 후 Kafka 직접 판정 전환) · 중반 4인 전환 시 Backend/AI 서빙 승계(상세 추천 p95 51%↓ · BGE-M3 챗봇 · SigLIP 768d 사진 검색)</p>
             </div>
           </li>
           <li class="tl-item" data-tier="major">
             <span class="tl-date mono">2026.12</span>
             <div class="tl-content">
-              <strong>Playdata 메타버스 크리스마스 이벤트 맵 &amp; Data Engineer Stack Atlas</strong>
+              <strong>Playdata 메타버스 크리스마스 서버 권위 검증 · 정산 &amp; Data Engineer Stack Atlas</strong>
               <span class="tl-tag">playdatametaverse-christmas · data_engineer_stack</span>
-              <p>18층 크리스마스 이벤트 맵·UI 100% 전담, 미니게임 4종 비정상 점수 검증·정산 및 DE 스택 트레이드오프 아틀라스 제작</p>
+              <p>빼빼로데이 기록 조작 대응 서버 권위 점수 재계산·행 잠금 멱등성·UUID 재정산 구축(백엔드 62건·프런트 67건 테스트), DE 스택 트레이드오프 아틀라스 제작 및 크리스마스 18층 맵·UI 구현</p>
             </div>
           </li>
           <li class="tl-item" data-tier="major">
             <span class="tl-date mono">2026.11</span>
             <div class="tl-content">
-              <strong>Playdata 메타버스 빼빼로데이 이벤트 · Outbox CDC · 운영 대시보드 &amp; Pipeline Atlas</strong>
+              <strong>Playdata 메타버스 Outbox CDC · CQRS 최적화 · 운영 대시보드 &amp; Pipeline Atlas</strong>
               <span class="tl-tag">mlo-01-p4-team2 · playdatametaverse-dashboard · pipeline_simulator</span>
-              <p>Debezium CDC 54,713건 0손실 검증, 70~120명 라이브 이벤트 운영(로딩 23.4s→6.6s), 매니저 계정 발급 대시보드 및 120개 도구 파이프라인 시뮬레이터 구축</p>
+              <p>Debezium CDC 54,713건 0손실 검증, PostgreSQL Secondary CQRS·Redis 역할 분리·WebP 최적화(로딩 23.4s→6.6s, P95 7ms), 매니저 계정 발급 대시보드 및 120개 도구 파이프라인 시뮬레이터 구축</p>
             </div>
           </li>
           <li class="tl-item" data-tier="major">
             <span class="tl-date mono">2026.10</span>
             <div class="tl-content">
-              <strong>Kakao AI TOP 100 에이전트 &amp; Playdata 메타버스 바닐라(P3)</strong>
+              <strong>Kakao AI TOP 100 경진대회 출품 &amp; Playdata 메타버스 바닐라(P3)</strong>
               <span class="tl-tag">kakao-ai-top100 · mlo-01-p3-team2</span>
-              <p>Gemini Function Calling·OpenAPI 동적 툴·PII 가드레일 에이전트 제출 및 메타버스 기반 맵·UI·Track A Transactional Outbox 구축</p>
+              <p>카카오 AI TOP 100 경진대회 AI Agent(Gemini Function Calling·OpenAPI 동적 툴·PII 가드레일) 출품 및 메타버스 Track A Transactional Outbox·기반 플랫폼/맵/UI 구축</p>
             </div>
           </li>
           <li class="tl-item" data-tier="major">
