@@ -135,8 +135,44 @@
   lightbox?.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+
+  // 5b. Event Teaser Video Modal (on-demand playback)
+  const videoModal = document.getElementById('videoModal');
+  const modalVideo = document.getElementById('modalVideo');
+  const videoModalCaption = document.getElementById('videoModalCaption');
+  const videoModalClose = document.getElementById('videoModalClose');
+
+  function openVideoModal(src, title) {
+    if (!videoModal || !modalVideo) return;
+    modalVideo.src = src;
+    if (videoModalCaption) videoModalCaption.textContent = title;
+    videoModal.hidden = false;
+    modalVideo.play().catch(() => {});
+  }
+
+  function closeVideoModal() {
+    if (!videoModal || !modalVideo) return;
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
+    videoModal.hidden = true;
+  }
+
+  videoModalClose?.addEventListener('click', closeVideoModal);
+  videoModal?.addEventListener('click', (e) => {
+    if (e.target === videoModal) closeVideoModal();
+  });
+  document.querySelectorAll('[data-video-src]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openVideoModal(btn.dataset.videoSrc, btn.dataset.videoTitle || '');
+    });
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'Escape') {
+      closeLightbox();
+      closeVideoModal();
+    }
   });
 
   document.querySelectorAll('[data-carousel]').forEach((carousel) => {
