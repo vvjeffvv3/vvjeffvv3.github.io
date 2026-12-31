@@ -144,8 +144,9 @@
                   메타버스 3개 시즌의 전체 맵과 UI를 100% 전담하면서 Outbox CDC 파이프라인과 운영 대시보드까지 직접 연결했고, 이커머스 프로젝트에서도 파이프라인 전담 이후 중반부터 백엔드·결제·코드 리뷰까지 맡아 완주했습니다.
                 </p>
                 <div class="evidence-row">
-                  <a class="evidence-link" href="#ts-metaverse-ops" data-open-target="ts-metaverse-ops">라이브 운영 · 23.4s→6.6s 최적화 →</a>
-                  <a class="evidence-link" href="#ts-toss-backend" data-open-target="ts-toss-backend">백엔드·결제·쿠폰 구현 →</a>
+                  <a class="evidence-link" href="#ts-metaverse-cqrs" data-open-target="ts-metaverse-cqrs">CQRS·다층 성능 최적화 →</a>
+                  <a class="evidence-link" href="#ts-metaverse-anticheat" data-open-target="ts-metaverse-anticheat">기록 조작 대응·서버 검증 →</a>
+                  <a class="evidence-link" href="#ts-toss-backend" data-open-target="ts-toss-backend">이커머스 백엔드·결제 →</a>
                 </div>
               </div>
             </li>
@@ -416,11 +417,12 @@
                 <span class="pill-hint">기술 태그를 클릭하면 도입 이유를 볼 수 있습니다</span>
               </div>
               <div class="pill-row">
-                <button type="button" class="tech-pill" data-rationale="서비스 DB 트랜잭션과 이벤트 발행을 원자적으로 묶어, 앱 장애 시에도 행동·광고 로그가 유실되지 않도록 Track A/B Outbox를 설계했습니다.">Transactional Outbox</button>
-                <button type="button" class="tech-pill" data-rationale="PostgreSQL WAL을 읽어 Outbox 변경분을 Kafka로 안정적으로 스트리밍하고, 시간창 ID 카운트·해시 대조로 0손실·0중복을 검증했습니다.">Debezium CDC</button>
+                <button type="button" class="tech-pill" data-rationale="서비스 DB 트랜잭션과 이벤트 발행을 원자적으로 묶어, 앱 장애 시에도 행동·광고 로그가 유실되지 않도록 Track A/B Outbox를 설계하고 매일 08:30 발행 완료분을 자동 정리했습니다.">Transactional Outbox</button>
+                <button type="button" class="tech-pill" data-rationale="PostgreSQL WAL을 읽어 Outbox 변경분을 Kafka로 안정적으로 스트리밍하고, 시간창 ID 카운트·해시 대조로 54,713건 0손실·0중복을 검증했습니다.">Debezium CDC</button>
+                <button type="button" class="tech-pill" data-rationale="게시판 조회를 PostgreSQL Secondary로 분리(CQRS)하고, 이동 서버 Redis와 서비스 서버 Redis 역할을 분리해 쓰기·이동 부하가 조회 응답에 전파되지 않도록 격리했습니다.">CQRS · PG Secondary · Redis Split</button>
                 <button type="button" class="tech-pill" data-rationale="Bronze(1분 적재) → Silver(스키마·event_id 중복 제거·오류 격리) → Gold(ML/리포팅 집계) 3계층으로 분석·모델 학습 데이터를 표준화했습니다.">Delta Lake (Medallion)</button>
-                <button type="button" class="tech-pill" data-rationale="아바타 이동·채팅·미니게임·미션·1,200문항 CS 학습교실과 매니저 계정 발급 대시보드(UUID 멱등성 재개)를 구축했습니다.">Django · WebSocket</button>
-                <button type="button" class="tech-pill" data-rationale="이동 세션과 서비스 캐시 Redis를 분리하고, 1층 우선 로딩 + WebP 경량화로 120명 동접 환경의 로딩과 반응 지연을 대폭 줄였습니다.">Redis · WebP Optimization</button>
+                <button type="button" class="tech-pill" data-rationale="빼빼로데이 게임 기록 조작 사례를 교훈 삼아, 크리스마스 시즌에는 서버 판 발급·입력 로그 기반 점수 재계산·행 잠금 멱등성·UUID 중복 지급 차단을 구현했습니다.">Server-Authoritative Anti-Cheat</button>
+                <button type="button" class="tech-pill" data-rationale="1층 우선 로딩 + WebP 경량화(23.4s→6.6s), 화면 밖 아바타 렌더링 생략, 이동 이벤트 30초 표본화로 120명 동접 환경의 프레임과 네트워크 비용을 절감했습니다.">WebP · Frustum Culling</button>
               </div>
               <div class="pill-output" hidden></div>
             </div>
@@ -506,19 +508,38 @@
                 </div>
               </div>
 
-              <div class="acc-item" id="ts-metaverse-ops">
+              <div class="acc-item" id="ts-metaverse-cqrs">
                 <button type="button" class="acc-trigger" aria-expanded="false">
                   <span class="acc-title">
-                    <span class="acc-tag mono">LIVE OPS &amp; PERF · P4 PR #52, #102, #104</span>
-                    실제 라이브 이벤트(70~120명 동접) 운영 및 로딩·응답 병목 개선
+                    <span class="acc-tag mono">CQRS &amp; OPTIMIZATION · P4 PR #48, #52, #96, #102, #104, #126</span>
+                    CQRS 조회 분리 · Redis 역할 분리 및 다층 성능 최적화 (23.4s→6.6s · P95 7ms)
                   </span>
                   <span class="acc-icon mono">+</span>
                 </button>
                 <div class="acc-panel" hidden>
+                  <p><strong>문제:</strong> 100명 이상 동시 접속 라이브 이벤트를 앞두고 DB 읽기/쓰기 경합, 실시간 이동 트래픽 폭증, 초기 대용량 에셋 로딩(23.4초 / 51.6MB)으로 인한 입장 지연과 WebSocket 반응 저하가 발생했습니다.</p>
                   <ul>
-                    <li><strong>프론트·에셋 경량화:</strong> 1층 우선 로딩 + WebP 변환을 적용해 초기 입장 로딩을 <strong>23.4초 (51.6MB) → 11.6초 (25.0MB) → 6.6초 (11.4MB)</strong>로 70% 이상 단축했습니다.</li>
-                    <li><strong>백엔드·실시간 최적화:</strong> 이동 세션 Redis와 서비스 Redis 분리, PostgreSQL·WebSocket 처리 최적화를 통해 20명 동시 이동 P95 지연을 <strong>2,197ms → 7ms</strong>로 낮췄습니다.</li>
-                    <li><strong>라이브 운영 지표:</strong> 온프레미스 120명 동접 테스트 통과, 실제 이벤트에서 고유 계정 70명 접속·66명 활성·게임 시작 1,463회·공개 채팅 883건·메인 미션 77.8%(49/63) 완료를 기록했습니다.</li>
+                    <li><strong>CQRS &amp; 저장소 분리:</strong> 게시판 조회를 <strong>PostgreSQL Secondary</strong>로 분리해 읽기/쓰기 부하를 격리하고(PR #126), 이동 서버 Redis와 서비스 서버 Redis를 분리해 세션 만료·쪽지 알림은 서비스 채널로 전달하며 이동 위치 저장 완료 확인 후 HTTP 로그아웃을 처리하도록 개선했습니다(PR #52).</li>
+                    <li><strong>DB·이벤트·렌더링 다층 최적화:</strong> 발행 완료 Outbox를 매일 08:30 자동 정리하고, 위치 저장은 유지하되 이동 분석 이벤트는 <strong>30초 표본화</strong>로 분리했으며, <strong>화면 밖 아바타 렌더링 생략</strong>(테스트 5건 통과, PR #48), 학습 세션 반복 검증·보기 조회 축소(PR #96), PostgreSQL 잠금·WebSocket 처리 최적화(PR #102)를 적용했습니다.</li>
+                    <li><strong>에셋 경량화 &amp; 정량 결과:</strong> 1층 우선 로딩 + 층 이동 프리로드 + WebP 변환(PR #104)으로 초기 로딩을 <strong>23.4초 (51.6MB) → 11.6초 (25.0MB) → 6.6초 (11.4MB)</strong>로 단축하고, 20유저 동시 이동 P95 지연을 <strong>2,197ms → 7ms</strong>로 낮췄습니다.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="acc-item" id="ts-metaverse-anticheat">
+                <button type="button" class="acc-trigger" aria-expanded="false">
+                  <span class="acc-title">
+                    <span class="acc-tag mono">ANTI-CHEAT &amp; SETTLEMENT · CHRISTMAS PR #104, #142, #160</span>
+                    빼빼로데이 게임 기록 조작 대응 → 크리스마스 서버 권위 검증 및 멱등 정산 구축
+                  </span>
+                  <span class="acc-icon mono">+</span>
+                </button>
+                <div class="acc-panel" hidden>
+                  <p><strong>배경:</strong> 빼빼로데이 라이브 이벤트 운영 중 클라이언트 측 게임 기록을 조작해 제출하는 사례가 확인되어, 크리스마스 시즌에는 클라이언트를 신뢰하지 않는 <strong>서버 권위(Server-Authoritative) 검증 구조</strong>로 전면 보완했습니다.</p>
+                  <ul>
+                    <li><strong>서버 판 발급 &amp; 입력 기반 점수 재계산(PR #104):</strong> 서버에서 게임 판을 발급하고 사용자·로그인 세션과 계정별 동시 진행을 제한했습니다. 미니게임 4종(장식 맞추기 30s · 선물 분류 20s · 선물 배달 30s · 선물상자 해동 최대 10s)의 판별 배치·입력 기록·입력 간격·회전량·연쇄 규칙을 <strong>서버에서 직접 재계산</strong>해 변조 점수를 차단했습니다.</li>
+                    <li><strong>행 잠금 멱등성 &amp; 변조 재제출 거부:</strong> 판 행 잠금(Row Lock)을 적용해 동일한 완료 요청은 기존 결과를 반환하고, <strong>상이한 결과의 재제출은 즉시 거부</strong>하도록 설계했습니다.</li>
+                    <li><strong>포인트 지급·재정산 &amp; 테스트(PR #142, #160):</strong> 판 UUID로 중복 지급을 차단하고 지급 대기 건은 <code>reconcile_event</code>로 계정별 재정산하며 테스트 기수는 보상·순위에서 자동 제외했습니다. 격리 PostgreSQL 백엔드 테스트 <strong>62건</strong>·프런트엔드 테스트 <strong>67건</strong> 통과로 정합성을 검증했습니다.</li>
                   </ul>
                 </div>
               </div>
@@ -526,16 +547,16 @@
               <div class="acc-item" id="ts-metaverse-series">
                 <button type="button" class="acc-trigger" aria-expanded="false">
                   <span class="acc-title">
-                    <span class="acc-tag mono">PRODUCT EVOLUTION · 3 SEASONS + DASHBOARD</span>
-                    3개 시즌 맵·UI 100% 전담, 운영 대시보드 및 부정행위 검증 확장
+                    <span class="acc-tag mono">PRODUCT EVOLUTION · 3 SEASONS + OPS DASHBOARD</span>
+                    3개 시즌 전체 맵·UI 100% 전담, 운영 대시보드 및 70~120명 라이브 운영
                   </span>
                   <span class="acc-icon mono">+</span>
                 </button>
                 <div class="acc-panel" hidden>
                   <ul>
-                    <li><strong>바닐라(P3) → 빼빼로데이(P4):</strong> 기본 캠퍼스 맵·아바타·커뮤니티를 구축한 뒤, 빼빼로데이 이벤트 맵·1,200문항 CS 학습교실·강의 시간 자동 운영 모드를 확장했습니다.</li>
-                    <li><strong>운영 대시보드(<code>playdatametaverse-dashboard</code>):</strong> 매니저가 코호트별 UUID 계정을 발급하고 이벤트 보상을 관리할 수 있는 전용 Django 포털(<code>request_id</code> 멱등성 재시도·로컬 자격증명 암호화)을 단독 구축했습니다.</li>
-                    <li><strong>크리스마스(<code>playdatametaverse-christmas</code>):</strong> 18층 단일 이벤트 맵 재구성, 미니게임 4종 연동, <strong>플레이 시간 및 비정상 점수 검증</strong>·공통 포인트 정산·운영진 전용 UI까지 마무리했습니다.</li>
+                    <li><strong>바닐라(P3) → 빼빼로데이(P4) → 크리스마스:</strong> 3차례 시즌 전체의 맵(18층·옥상·이벤트 공간)과 UI를 100% 전담하며 1,200문항 CS 학습교실, 강의 시간 자동 운영 모드, 크리스마스 18층 단일 맵·포토존·운영진 UI까지 확장했습니다.</li>
+                    <li><strong>빼빼로데이 운영 대시보드(<code>playdatametaverse-dashboard</code>):</strong> 매니저가 코호트별 UUID 계정을 발급하고 이벤트 보상을 관리하는 전용 Django 포털(<code>request_id</code> 멱등성 재시도·로컬 자격증명 암호화)을 단독 구축했습니다.</li>
+                    <li><strong>라이브 운영 결과:</strong> 온프레미스 120명 동접 테스트 통과, 실제 행사에서 고유 계정 70명 접속·66명 활성·게임 시작 1,463회·공개 채팅 883건·메인 미션 77.8%(49/63) 완료를 기록했습니다.</li>
                   </ul>
                 </div>
               </div>
