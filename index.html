@@ -417,6 +417,7 @@
               <div><dt>라이브</dt><dd>70~120명 동시 접속 실제 이벤트 운영</dd></div>
             </dl>
             <div class="repo-links">
+              <a href="https://blog.naver.com/encore_playdata/224507002013" target="_blank" rel="noreferrer">엔코아 공식 블로그 ↗</a>
               <a href="https://github.com/encore-ai-campus/mlo-01-p3-team2" target="_blank" rel="noreferrer">P3 바닐라 ↗</a>
               <a href="https://github.com/encore-ai-campus/mlo-01-p4-team2" target="_blank" rel="noreferrer">P4 빼빼로데이 ↗</a>
               <a href="https://github.com/playdatametaverse/playdatametaverse-dashboard" target="_blank" rel="noreferrer">운영 대시보드 ↗</a>
@@ -479,6 +480,50 @@
                 <img src="https://raw.githubusercontent.com/vvjeffvv3/metaverse-for-portfolio/main/assets/overview/poke.png" alt="아바타 상호작용 찌르기 기능" data-caption="아바타 실시간 이동 & 상호작용 UI" />
               </div>
               <p class="carousel-caption" data-caption-out>캠퍼스 메인 맵 &amp; 타겟 광고 노출 보드</p>
+            </div>
+
+            <!-- Official Press & Event Teaser Media -->
+            <div class="media-strip">
+              <div class="media-col">
+                <span class="media-label mono">PRESS · EVENT DATA REPORT · VIDEO</span>
+                <div class="media-links">
+                  <a class="media-item" href="https://blog.naver.com/encore_playdata/224507002013" target="_blank" rel="noreferrer">
+                    <span class="media-badge mono">BLOG</span>
+                    <span class="media-text">엔코아(Playdata) 본사 공식 블로그 — 빼빼로데이 행사 소개</span>
+                    <span class="media-arrow mono">↗</span>
+                  </a>
+                  <a class="media-item" href="assets/docs/pepero-event-newsletter.pdf" target="_blank" rel="noreferrer">
+                    <span class="media-badge mono">PDF</span>
+                    <span class="media-text">빼빼로데이 운영 데이터 뉴스레터 — 꾸왕이의 감사 편지 (100% 단독 제작)</span>
+                    <span class="media-arrow mono">7p ↗</span>
+                  </a>
+                  <a class="media-item" href="https://www.youtube.com/watch?v=zsrUN454098" target="_blank" rel="noreferrer">
+                    <span class="media-badge mono">YOUTUBE</span>
+                    <span class="media-text">플레이데이터 메타버스 관련 공식 유튜브 영상</span>
+                    <span class="media-arrow mono">↗</span>
+                  </a>
+                </div>
+              </div>
+              <div class="media-col">
+                <span class="media-label mono">EVENT TEASERS (100% SOLO PRODUCED · CLICK TO PLAY)</span>
+                <div class="media-links">
+                  <button type="button" class="media-item" data-video-src="assets/videos/pepero-opening-teaser.mp4" data-video-title="빼빼로데이 오프닝 티저 — 사라진 11번째 빼빼로 (100% 단독 제작 · 1:31)">
+                    <span class="media-badge mono">PLAY</span>
+                    <span class="media-text">빼빼로데이 오프닝 티저 — 사라진 11번째 빼빼로</span>
+                    <span class="media-arrow mono">1:31</span>
+                  </button>
+                  <button type="button" class="media-item" data-video-src="assets/videos/pepero-closing-teaser.mp4" data-video-title="빼빼로데이 이벤트 클로징 · 감사 영상 (100% 단독 제작 · 0:17)">
+                    <span class="media-badge mono">PLAY</span>
+                    <span class="media-text">빼빼로데이 이벤트 클로징 · 감사 영상</span>
+                    <span class="media-arrow mono">0:17</span>
+                  </button>
+                  <button type="button" class="media-item" data-video-src="assets/videos/christmas-opening-teaser.mp4" data-video-title="크리스마스 오프닝 티저 — 꾸왕이의 크리스마스 소원 (100% 단독 제작 · 0:38)">
+                    <span class="media-badge mono">PLAY</span>
+                    <span class="media-text">크리스마스 오프닝 티저 — 꾸왕이의 크리스마스 소원</span>
+                    <span class="media-arrow mono">0:38</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Inline SVG CDC Pipeline -->
@@ -855,6 +900,15 @@
     <figure class="lightbox-figure">
       <img id="lightboxImg" src="" alt="" />
       <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <!-- Video Modal for Event Teasers -->
+  <div class="lightbox" id="videoModal" hidden role="dialog" aria-modal="true" aria-label="이벤트 티저 영상 재생">
+    <button type="button" class="lightbox-close" id="videoModalClose" aria-label="닫기">✕</button>
+    <figure class="lightbox-figure video-figure">
+      <video id="modalVideo" controls playsinline preload="none"></video>
+      <figcaption id="videoModalCaption"></figcaption>
     </figure>
   </div>
 
